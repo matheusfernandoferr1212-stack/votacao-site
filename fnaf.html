@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<title>Votação PRO+</title>
+
+<style>
+body {
+    font-family: Arial;
+    text-align: center;
+    background: #1e1e2f;
+    color: white;
+    margin: 0;
+}
+
+/* container */
+.box {
+    background: #2c2c3e;
+    padding: 20px;
+    border-radius: 15px;
+    margin: 20px auto;
+    width: 90%;
+    max-width: 400px;
+}
+
+/* botões */
+button {
+    padding: 15px;
+    margin: 8px;
+    border-radius: 12px;
+    border: none;
+    background: #4CAF50;
+    color: white;
+    cursor: pointer;
+    width: 90%;
+    font-size: 16px;
+}
+
+button:hover {
+    background: #45a049;
+}
+
+.voltar {
+    background: #f44336;
+}
+
+/* inputs */
+input {
+    padding: 12px;
+    border-radius: 10px;
+    border: none;
+    width: 85%;
+    margin: 5px;
+}
+
+.hidden {
+    display: none;
+}
+
+/* 💻 estilo desktop */
+.desktop .box {
+    max-width: 600px;
+}
+
+.desktop button {
+    width: auto;
+    min-width: 200px;
+}
+
+/* 📱 estilo mobile */
+.mobile button {
+    font-size: 18px;
+    padding: 18px;
+}
+</style>
+</head>
+
+<body>
+
+<div id="inicio" class="box">
+    <h2>Bem-vindo</h2>
+    <button onclick="mostrarLogin()">Entrar como Dono</button>
+    <button onclick="entrarVotacao()">Entrar para Votar</button>
+</div>
+
+<div id="loginDono" class="box hidden">
+    <h2>Senha do Dono</h2>
+    <input type="password" id="senha">
+    <button onclick="verificarSenha()">Entrar</button>
+    <button class="voltar" onclick="voltarInicio()">Voltar</button>
+</div>
+
+<div id="votacao" class="box hidden">
+    <h2 id="pergunta">Vote:</h2>
+    <button id="btnA" onclick="votar('A')">Opção A</button>
+    <button id="btnB" onclick="votar('B')">Opção B</button>
+    <button class="voltar" onclick="voltarInicio()">Voltar</button>
+</div>
+
+<div id="painel" class="box hidden">
+    <h2>Painel do Dono</h2>
+    <p id="textoA"></p>
+    <p id="textoB"></p>
+
+    <h3>Editar votação</h3>
+    <input type="text" id="novaPergunta" placeholder="Pergunta">
+    <input type="text" id="nomeA" placeholder="Nome opção A">
+    <input type="text" id="nomeB" placeholder="Nome opção B">
+    <button onclick="novaVotacao()">Salvar</button>
+
+    <button class="voltar" onclick="voltarInicio()">Voltar</button>
+</div>
+
+<script>
+// 🔍 detectar dispositivo
+function detectarDispositivo() {
+    let isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+
+    if (isMobile) {
+        document.body.classList.add("mobile");
+    } else {
+        document.body.classList.add("desktop");
+    }
+}
+
+detectarDispositivo();
+
+// 🔐 senha
+let senhaCorreta = "1234";
+
+// 💾 dados
+let votosA = parseInt(localStorage.getItem("votosA")) || 0;
+let votosB = parseInt(localStorage.getItem("votosB")) || 0;
+let pergunta = localStorage.getItem("pergunta") || "Vote:";
+let nomeA = localStorage.getItem("nomeA") || "Opção A";
+let nomeB = localStorage.getItem("nomeB") || "Opção B";
+
+// aplicar
+document.getElementById("pergunta").innerText = pergunta;
+document.getElementById("btnA").innerText = nomeA;
+document.getElementById("btnB").innerText = nomeB;
+
+// salvar
+function salvar() {
+    localStorage.setItem("votosA", votosA);
+    localStorage.setItem("votosB", votosB);
+    localStorage.setItem("pergunta", pergunta);
+    localStorage.setItem("nomeA", nomeA);
+    localStorage.setItem("nomeB", nomeB);
+}
+
+// navegação
+function esconderTudo() {
+    document.querySelectorAll(".box").forEach(el => el.classList.add("hidden"));
+}
+
+function voltarInicio() {
+    esconderTudo();
+    document.getElementById("inicio").classList.remove("hidden");
+}
+
+function mostrarLogin() {
+    esconderTudo();
+    document.getElementById("loginDono").classList.remove("hidden");
+}
+
+function entrarVotacao() {
+    esconderTudo();
+    document.getElementById("votacao").classList.remove("hidden");
+}
+
+// login
+function verificarSenha() {
+    let senha = document.getElementById("senha").value;
+
+    if (senha === senhaCorreta) {
+        esconderTudo();
+        document.getElementById("painel").classList.remove("hidden");
+        atualizar();
+    } else {
+        alert("Senha errada!");
+    }
+}
+
+// votar
+function votar(op) {
+    if (op === "A") votosA++;
+    else votosB++;
+
+    salvar();
+    alert("Voto registrado!");
+}
+
+// atualizar painel
+function atualizar() {
+    document.getElementById("textoA").innerText = nomeA + ": " + votosA;
+    document.getElementById("textoB").innerText = nomeB + ": " + votosB;
+}
+
+// editar votação
+function novaVotacao() {
+    let p = document.getElementById("novaPergunta").value;
+    let a = document.getElementById("nomeA").value;
+    let b = document.getElementById("nomeB").value;
+
+    if (p) pergunta = p;
+    if (a) nomeA = a;
+    if (b) nomeB = b;
+
+    votosA = 0;
+    votosB = 0;
+
+    document.getElementById("pergunta").innerText = pergunta;
+    document.getElementById("btnA").innerText = nomeA;
+    document.getElementById("btnB").innerText = nomeB;
+
+    salvar();
+    atualizar();
+
+    alert("Atualizado!");
+}
+</script>
+
+</body>
+</html>
